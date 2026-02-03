@@ -1,0 +1,47 @@
+# Default values for todo-chatbot
+
+# Backend configuration
+backend:
+  image:
+    repository: todo-chatbot-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 8000
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  healthChecks:
+    livenessPath: /health
+    readinessPath: /health
+    initialDelaySeconds: 30
+    periodSeconds: 10
+
+# Frontend configuration
+frontend:
+  image:
+    repository: todo-chatbot-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  service:
+    type: NodePort
+    port: 3000
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  healthChecks:
+    livenessPath: /
+    readinessPath: /
+    initialDelaySeconds: 5
+    periodSeconds: 5

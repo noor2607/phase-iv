@@ -1,0 +1,32 @@
+# Default values for todo-chatbot-backend
+
+image:
+  repository: todo-chatbot-backend
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 8000
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 2Gi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+healthChecks:
+  livenessPath: /health
+  readinessPath: /health
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+env:
+  - name: DATABASE_URL
+    value: "postgresql://localhost:5432/todo_db"
+  - name: SECRET_KEY
+    value: "change-this-in-production"

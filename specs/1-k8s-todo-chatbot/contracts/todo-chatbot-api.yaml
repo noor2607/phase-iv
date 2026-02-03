@@ -1,0 +1,270 @@
+# Todo Chatbot API Contract
+
+**Service**: Todo Chatbot Backend | **Version**: 1.0.0 | **Date**: 2026-02-03
+
+## Overview
+
+This document defines the API contract for the Todo Chatbot backend service that will be deployed in the Kubernetes cluster. The API provides endpoints for managing todo items through the chatbot interface.
+
+## Base URL
+
+```
+http://todo-chatbot-backend-service:8000/api
+```
+
+## Common Headers
+
+- `Content-Type: application/json`
+- `Authorization: Bearer <jwt_token>` (for authenticated endpoints)
+
+## Endpoints
+
+### 1. Get All Tasks
+
+**GET** `/tasks`
+
+Retrieve all tasks for the authenticated user.
+
+#### Request
+- Headers:
+  - `Authorization: Bearer <jwt_token>`
+- Query Parameters:
+  - `status` (optional): Filter by task status (pending, completed)
+  - `limit` (optional): Maximum number of tasks to return
+  - `offset` (optional): Number of tasks to skip
+
+#### Response
+- Status: `200 OK`
+- Body:
+```json
+{
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Sample task",
+      "description": "Sample description",
+      "completed": false,
+      "created_at": "2026-01-23T10:00:00Z",
+      "updated_at": "2026-01-23T10:00:00Z"
+    }
+  ],
+  "total": 1,
+  "has_more": false
+}
+```
+
+### 2. Create Task
+
+**POST** `/tasks`
+
+Create a new task for the authenticated user.
+
+#### Request
+- Headers:
+  - `Authorization: Bearer <jwt_token>`
+- Body:
+```json
+{
+  "title": "New task",
+  "description": "Task description"
+}
+```
+
+#### Response
+- Status: `201 Created`
+- Body:
+```json
+{
+  "id": 2,
+  "title": "New task",
+  "description": "Task description",
+  "completed": false,
+  "created_at": "2026-01-23T11:00:00Z",
+  "updated_at": "2026-01-23T11:00:00Z"
+}
+```
+
+### 3. Get Task
+
+**GET** `/tasks/{id}`
+
+Retrieve a specific task by ID.
+
+#### Path Parameters
+- `id`: Task ID (integer)
+
+#### Request
+- Headers:
+  - `Authorization: Bearer <jwt_token>`
+
+#### Response
+- Status: `200 OK`
+- Body:
+```json
+{
+  "id": 1,
+  "title": "Sample task",
+  "description": "Sample description",
+  "completed": false,
+  "created_at": "2026-01-23T10:00:00Z",
+  "updated_at": "2026-01-23T10:00:00Z"
+}
+```
+
+### 4. Update Task
+
+**PUT** `/tasks/{id}`
+
+Update an existing task.
+
+#### Path Parameters
+- `id`: Task ID (integer)
+
+#### Request
+- Headers:
+  - `Authorization: Bearer <jwt_token>`
+- Body:
+```json
+{
+  "title": "Updated task",
+  "description": "Updated description",
+  "completed": true
+}
+```
+
+#### Response
+- Status: `200 OK`
+- Body:
+```json
+{
+  "id": 1,
+  "title": "Updated task",
+  "description": "Updated description",
+  "completed": true,
+  "created_at": "2026-01-23T10:00:00Z",
+  "updated_at": "2026-01-23T12:00:00Z"
+}
+```
+
+### 5. Delete Task
+
+**DELETE** `/tasks/{id}`
+
+Delete a task by ID.
+
+#### Path Parameters
+- `id`: Task ID (integer)
+
+#### Request
+- Headers:
+  - `Authorization: Bearer <jwt_token>`
+
+#### Response
+- Status: `204 No Content`
+
+### 6. Complete Task
+
+**POST** `/tasks/{id}/complete`
+
+Mark a task as completed.
+
+#### Path Parameters
+- `id`: Task ID (integer)
+
+#### Request
+- Headers:
+  - `Authorization: Bearer <jwt_token>`
+
+#### Response
+- Status: `200 OK`
+- Body:
+```json
+{
+  "id": 1,
+  "title": "Sample task",
+  "description": "Sample description",
+  "completed": true,
+  "created_at": "2026-01-23T10:00:00Z",
+  "updated_at": "2026-01-23T13:00:00Z"
+}
+```
+
+### 7. Chat Endpoint
+
+**POST** `/chat`
+
+Process chat messages and execute task operations.
+
+#### Request
+- Headers:
+  - `Authorization: Bearer <jwt_token>`
+- Body:
+```json
+{
+  "message": "Add a new task called 'Buy groceries'",
+  "conversation_id": 123
+}
+```
+
+#### Response
+- Status: `200 OK`
+- Body:
+```json
+{
+  "response": "I've created the task 'Buy groceries' for you.",
+  "conversation_id": 123,
+  "tool_calls": [
+    {
+      "name": "add_task",
+      "arguments": {
+        "title": "Buy groceries",
+        "description": ""
+      }
+    }
+  ]
+}
+```
+
+## Error Responses
+
+All error responses follow this format:
+
+```json
+{
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Human-readable error message",
+    "details": "Additional error details (optional)"
+  }
+}
+```
+
+### Common Error Codes
+
+- `400 Bad Request`: Invalid request parameters or body
+- `401 Unauthorized`: Missing or invalid authentication token
+- `403 Forbidden`: Insufficient permissions
+- `404 Not Found`: Requested resource does not exist
+- `422 Unprocessable Entity`: Validation error
+- `500 Internal Server Error`: Server-side error
+
+## Security
+
+All endpoints require JWT authentication in the Authorization header, except for health check endpoints.
+
+## Health Check
+
+**GET** `/health`
+
+Check the health status of the service.
+
+#### Response
+- Status: `200 OK`
+- Body:
+```json
+{
+  "status": "healthy",
+  "timestamp": "2026-01-23T14:00:00Z",
+  "version": "1.0.0"
+}
+```
